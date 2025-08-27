@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Chamada Escolar</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #1e293b 0%, #1e3a8a 50%, #1e293b 100%);
+            min-height: 100vh;
+            color: white;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        .card {
+            background: linear-gradient(135deg, #334155 0%, #1e293b 100%);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            border: 1px solid #475569;
+            overflow: hidden;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #cbd5e1;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            background: #1e293b;
+            border: 1px solid #475569;
+            border-radius: 12px;
+            color: white;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .form-control::placeholder {
+            color: #64748b;
+        }
+
+        .btn {
+            padding: 16px 24px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #22c55e 0%, #3b82f6 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(34, 197, 94, 0.3);
+        }
+
+        .btn-secondary {
+            background: #374151;
+            border: 1px solid #4b5563;
+            color: #d1d5db;
+        }
+
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid rgba(239, 68, 68, 0.5);
+            color: #fca5a5;
+        }
+
+        .btn-danger:hover {
+            background: rgba(239, 68, 68, 0.3);
+        }
+
+        .grid {
+            display: grid;
+            gap: 20px;
+        }
+
+        .grid-2 {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .grid-3 {
+            grid-template-columns: 1fr 1fr 1fr;
+        }
+
+        .grid-5 {
+            grid-template-columns: repeat(5, 1fr);
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .text-error {
+            color: #fca5a5;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            padding: 12px;
+            border-radius: 12px;
+            margin: 16px 0;
+        }
+
+        .text-success {
+            color: #86efac;
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            padding: 12px;
+            border-radius: 12px;
+            margin: 16px 0;
+        }
+
+        .icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #22c55e 0%, #3b82f6 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px;
+            font-size: 48px;
+        }
+
+        .student-card {
+            background: #1e293b;
+            border: 1px solid #374151;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .student-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .student-number {
+            width: 32px;
+            text-align: right;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #4b5563;
+        }
+
+        .status-dot.present {
+            background: #22c55e;
+        }
+
+        .status-dot.absent {
+            background: #ef4444;
+        }
+
+        .student-name {
+            font-weight: 500;
+        }
+
+        .student-subject {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .attendance-buttons {
+            display: flex;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #475569;
+        }
+
+        .attendance-btn {
+            padding: 8px 16px;
+            border: none;
+            background: transparent;
+            color: #64748b;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .attendance-btn:hover {
+            background: #374151;
+        }
+
+        .attendance-btn.active.present {
+            background: rgba(34, 197, 94, 0.2);
+            color: #86efac;
+        }
+
+        .attendance-btn.active.absent {
+            background: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+        }
+
+        .summary {
+            padding: 16px 0;
+            border-bottom: 1px solid #374151;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            border: 1px solid;
+        }
+
+        .badge-default {
+            background: #374151;
+            border-color: #4b5563;
+            color: #d1d5db;
+        }
+
+        .badge-success {
+            background: rgba(34, 197, 94, 0.2);
+            border-color: rgba(34, 197, 94, 0.3);
+            color: #86efac;
+        }
+
+        .badge-error {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: rgba(239, 68, 68, 0.3);
+            color: #fca5a5;
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 8px;
+            background: #374151;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #22c55e 0%, #16a34a 100%);
+            transition: width 0.3s;
+        }
+
+        .toolbar {
+            padding: 16px 0;
+            border-bottom: 1px solid #374151;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .filter-input {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .header {
+            padding: 24px;
+            border-bottom: 1px solid #374151;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .controls {
+            padding: 24px;
+            border-bottom: 1px solid #374151;
+        }
+
+        .content {
+            padding: 24px;
+        }
+
+        @media (max-width: 768px) {
+            .grid-2, .grid-3, .grid-5 {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                padding: 10px;
+            }
+            
+            .header {
+                flex-direction: column;
+                gap: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Tela de Cadastro -->
+    <div id="registerScreen" class="screen active">
+        <div class="container">
+            <div class="card" style="max-width: 900px; margin: 0 auto;">
+                <div class="content">
+                    <div class="text-center" style="margin-bottom: 40px;">
+                        <div class="icon">📝</div>
+                        <h1 style="font-size: 32px; margin-bottom: 8px;">Novo Cadastro</h1>
+                        <p style="color: #64748b;">Preencha os dados para criar sua conta no sistema</p>
+                    </div>
+
+                    <form id="registerForm">
+                        <div class="grid grid-2">
+                            <div class="form-group">
+                                <label for="nome">Nome Completo *</label>
+                                <input type="text" id="nome" name="nome" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="cpf">CPF *</label>
+                                <input type="text" id="cpf" name="cpf" class="form-control" placeholder="000.000.000-00" maxlength="14" required>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-2">
+                            <div class="form-group">
+                                <label for="email">E-mail *</label>
+                                <input type="email" id="email" name="email" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="telefone">Telefone *</label>
+                                <input type="text" id="telefone" name="telefone" class="form-control" placeholder="(11) 99999-9999" maxlength="15" required>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-2">
+                            <div class="form-group">
+                                <label for="dataNasc">Data de Nascimento *</label>
+                                <input type="date" id="dataNasc" name="dataNasc" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="genero">Gênero *</label>
+                                <select id="genero" name="genero" class="form-control" required>
+                                    <option value="">Selecione</option>
+                                    <option value="Masculino">Masculino</option>
+                                    <option value="Feminino">Feminino</option>
+                                    <option value="Outro">Outro</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="endereco">Endereço *</label>
+                            <input type="text" id="endereco" name="endereco" class="form-control" required>
+                        </div>
+
+                        <div class="grid grid-2">
+                            <div class="form-group">
+                                <label for="cidade">Cidade *</label>
+                                <input type="text" id="cidade" name="cidade" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="estado">Estado *</label>
+                                <select id="estado" name="estado" class="form-control" required>
+                                    <option value="">Selecione</option>
+                                    <option value="SP">São Paulo</option>
+                                    <option value="RJ">Rio de Janeiro</option>
+                                    <option value="MG">Minas Gerais</option>
+                                    <option value="RS">Rio Grande do Sul</option>
+                                    <option value="PR">Paraná</option>
+                                    <option value="SC">Santa Catarina</option>
+                                    <option value="BA">Bahia</option>
+                                    <option value="GO">Goiás</option>
+                                    <option value="PE">Pernambuco</option>
+                                    <option value="CE">Ceará</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="tipoUsuario">Tipo de Usuário *</label>
+                            <select id="tipoUsuario" name="tipoUsuario" class="form-control" required>
+                                <option value="">Selecione</option>
+                                <option value="Professor">Professor</option>
+                                <option value="Coordenador">Coordenador</option>
+                                <option value="Administrador">Administrador</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="usuario">Nome de Usuário *</label>
+                            <input type="text" id="usuario" name="usuario" class="form-control" placeholder="Digite um nome de usuário único" required>
+                        </div>
+
+                        <div class="grid grid-2">
+                            <div class="form-group">
+                                <label for="senha">Senha *</label>
+                                <input type="password" id="senha" name="senha" class="form-control" placeholder="Mínimo 6 caracteres" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="confirmarSenha">Confirmar Senha *</label>
+                                <input type="password" id="confirmarSenha" name="confirmarSenha" class="form-control" placeholder="Digite a senha novamente" required>
+                            </div>
+                        </div>
+
+                        <div id="registerMessage"></div>
+
+                        <button type="submit" class="btn btn-primary" style="width: 100%; margin-bottom: 20px;">
+                            Cadastrar
+                        </button>
+
+                        <div class="text-center">
+                            <p style="color: #64748b;">
+                                Já tem uma conta?
+                                <a href="#" onclick="showLogin()" style="color: #22c55e; text-decoration: underline;">Faça login</a>
+                            </p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tela de Login -->
+    <div id="loginScreen" class="screen">
+        <div class="container">
+            <div class="card" style="max-width: 450px; margin: 50px auto;">
+                <div class="content">
+                    <div class="text-center" style="margin-bottom: 40px;">
+                        <div class="icon">📚</div>
+                        <h1 style="font-size: 32px; margin-bottom: 8px;">Chamada Digital</h1>
+                        <p style="color: #64748b;">Sistema de controle de presença escolar</p>
+                    </div>
+
+                    <form id="loginForm">
+                        <div class="form-group">
+                            <label for="loginUsuario">Usuário</label>
+                            <input type="text" id="loginUsuario" name="username" class="form-control" placeholder="Digite seu usuário" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="loginSenha">Senha</label>
+                            <input type="password" id="loginSenha" name="password" class="form-control" placeholder="Digite sua senha" required>
+                        </div>
+
+                        <div id="loginMessage"></div>
+
+                        <button type="submit" class="btn btn-primary" style="width: 100%; margin-bottom: 20px;">
+                            Entrar
+                        </button>
+
+                        <div class="text-center">
+                            <p style="color: #64748b;">
+                                Não tem uma conta?
+                                <a href="#" onclick="showRegister()" style="color: #22c55e; text-decoration: underline;">Cadastre-se</a>
+                            </p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tela de Chamada -->
+    <div id="attendanceScreen" class="screen">
+        <div class="container" style="max-width: 1400px;">
+            <div class="card">
+                <div class="header">
+                    <div>
+                        <h1>Chamada de Aula</h1>
+                        <p>Selecione <strong>turma</strong>, <strong>professor</strong> e veja apenas as <strong>matérias</strong> que ele leciona.</p>
+                    </div>
+                    <button onclick="logout()" class="btn btn-danger">Sair</button>
+                </div>
+
+                <div class="controls">
+                    <div class="grid grid-5">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="selectTurma">Turma</label>
+                            <select id="selectTurma" class="form-control" onchange="updateMaterias()">
+                                <option value="INFO I">INFO I</option>
+                                <option value="INFO II">INFO II</option>
+                                <option value="ADM I">ADM I</option>
+                                <option value="ADM II">ADM II</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="selectProfessor">Professor</label>
+                            <select id="selectProfessor" class="form-control" onchange="updateMaterias()">
+                                <option value="Bruno">Bruno</option>
+                                <option value="Lucas">Lucas</option>
+                                <option value="Clodoaldo">Clodoaldo</option>
+                                <option value="Jhoney">Jhoney</option>
+                                <option value="Berê">Berê</option>
+                                <option value="Karol">Karol</option>
+                                <option value="Marcelo">Marcelo</option>
+                                <option value="Taynara">Taynara</option>
+                                <option value="Stephanie">Stephanie</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="selectMateria">Matéria</label>
+                            <select id="selectMateria" class="form-control">
+                                <option value="">Nenhuma matéria disponível</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="selectData">Data</label>
+                            <input type="date" id="selectData" class="form-control">
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="filterAluno">Buscar aluno</label>
+                            <input type="text" id="filterAluno" class="form-control" placeholder="Digite para filtrar..." oninput="filterStudents()">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="toolbar">
+                    <button onclick="markAllPresent()" class="btn btn-secondary">Marcar todos PRESENTES</button>
+                    <button onclick="markAllAbsent()" class="btn btn-danger">Marcar todos AUSENTES</button>
+                    <button onclick="invertSelection()" class="btn btn-secondary">Inverter seleção</button>
+                    <div style="flex: 1;"></div>
+                    <button onclick="saveAttendance()" class="btn btn-primary">Salvar chamada</button>
+                    <span id="statusMessage" style="color: #3b82f6; font-size: 14px;"></span>
+                </div>
+
+                <div class="summary" id="summaryBar">
+                    <span class="badge badge-default"><span id="totalStudents">0</span> alunos</span>
+                    <span class="badge badge-success"><span id="presentCount">0</span> presentes</span>
+                    <span class="badge badge-error"><span id="absentCount">0</span> ausentes</span>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <div class="content">
+                    <div id="studentsList"></div>
+                    
+                    <div id="noStudents" style="display: none; text-align: center; padding: 60px 0; color: #64748b;">
+                        Nenhum aluno encontrado com o filtro aplicado.
+                    </div>
+                </div>
+
+                <div style="padding: 24px; border-top: 1px solid #374151; text-align: center;">
+                    <p style="color: #64748b; font-size: 14px;">
+                        Dica: selecione o <em>professor</em> para filtrar as matérias da turma.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dados do sistema
+        const DATA = {
+            turmas: {
+                "INFO I": {
+                    alunos: [
+                        "Arthur Abdon Almeida Marques",
+                        "Arthur Pereira do Nascimento Silva",
+                        "Arthur Pereira Novaes Silva",
+                        "Beatriz Landim Marcelino de Almeida",
+                        "Daniel Ramos Tavares",
+                        "Enrico Franzoni Gomes",
+                        "Gustavo Campos Silva",
+                        "Jonathan Santos Milério Libânio",
+                        "Lucas de Lima Guimarães",
+                        "Lucas Guilherme Moreira Rodrigues",
+                        "Lucas José Leite Aliberti",
+                        "Lucca Domenico Barbaro Santos",
+                        "Marcelo Ricardo Bueno dos Santos Pereira",
+                        "Marco Antonio Vieira de Carvalho",
+                        "Maria Vitória Calderon Ribeiro",
+                        "Matheus Adriano Nascimento da Silva",
+                        "Miguel Mesquita Correa",
+                        "Nicoly Ribeiro da Silva",
+                        "Samuel Vinicios Ribeiro Bueno",
+                        "Sophia Patrice Santana Oliveira",
+                        "Vitor Hugo Ferreira Rabello"
+                    ]
+                },
+                "INFO II": {
+                    alunos: [
+                        "Cauã Giovaneli Guimarães",
+                        "Dereck Martins Lopes",
+                        "Fernando Henrique de Paula Filho",
+                        "Gabriele dos Santos Assis",
+                        "Guilherme Lucas Chiodi de Oliveira",
+                        "Helena Alcântara Araujo",
+                        "Leandro Alcântara e Silva",
+                        "Maria Clara da Silva Oliveira",
+                        "Maria Eduarda Moreira Patry",
+                        "Murilo Carassato de Oliveira",
+                        "Otávio Alves de Moura",
+                        "Pedro Augusto Siqueira Quintino Silva",
+                        "Pietra Silva Bortolossi",
+                        "Rayssa Kathlen Lima de Souza Alves",
+                        "Ricardo Santana Fonseca",
+                        "Sallytsa Diaz Santana Magalhães Bento",
+                        "Tayenne Graziele da Silva Cardoso",
+                        "Víctor Alves de Moura"
+                    ]
+                },
+                "ADM I": {
+                    alunos: [
+                        "Bianca da Silva Cruz Ferreira",
+                        "Bruna Vitória da Silva Sousa",
+                        "Carolina dos Santos Pereira",
+                        "Eduarda Magalhães Siqueira",
+                        "Gabriel André Gussão de Souza",
+                        "Isabella Coelho Gonçalves",
+                        "Júlia Oliveira Santos",
+                        "Luiz Phelipe Yoshida Viana",
+                        "Melissa Salviano Pessoa Simões",
+                        "Miriã Sales dos Santos",
+                        "Otávio Soledade Rodrigues de Sousa",
+                        "Pedro Henrique Custódio Silva",
+                        "Pedro Henrique Ribeiro Roque",
+                        "Raica Gonçalves Gramach"
+                    ]
+                },
+                "ADM II": {
+                    alunos: [
+                        "Agatha Drapack Clemente",
+                        "Caio Magno Maciel dos Santos",
+                        "Jamilly Soares Santos",
+                        "Julia Gregório",
+                        "Lucas Nogueira Campos",
+                        "Marco Antônio Pedreca Teixeira",
+                        "Maria Clara Silva e Gomes",
+                        "Maria Eduarda Vitória Dias Leme",
+                        "Melissa Pataio de Moraes",
+                        "Paula Fernanda Gonçalves de Souza",
+                        "Rafaela Peixoto Moreira",
+                        "Renan Kenzo Kawabata",
+                        "Thaís Abrão Ramos",
+                        "Tiago Castro Teixeira"
+                    ]
+                }
+            }
+        };
+
+        const PROFESSOR_MAP = {
+            "Bruno": {
+                "INFO I": ["Linguagem de Programação II", "Banco de Dados I"],
+                "INFO II": ["Redes de Computadores e Segurança", "Projeto TCC II"],
+                "ADM I": [],
+                "ADM II": []
+            },
+            "Lucas": {
+                "INFO I": ["Animação e Programação de Jogos I", "Sistemas Computacionais"],
+                "INFO II": ["Animação e Programação de Jogos II"],
+                "ADM I": [],
+                "ADM II": []
+            },
+            "Clodoaldo": {
+                "INFO I": ["Empreendedorismo"],
+                "INFO II": [],
+                "ADM I": ["Empreendedorismo"],
+                "ADM II": ["Business Intelligence"]
+            },
+            "Jhoney": {
+                "INFO I": ["Marketing II"],
+                "INFO II": ["Gestão de Projetos"],
+                "ADM I": ["Marketing II"],
+                "ADM II": ["Gestão de Projetos"]
+            },
+            "Berê": {
+                "INFO I": [], "INFO II": [],
+                "ADM I": ["Matemática Comercial e Financeira", "Administração Financeira"],
+                "ADM II": []
+            },
+            "Karol": {
+                "INFO I": [], "INFO II": [],
+                "ADM I": ["RH e Recrutamento"],
+                "ADM II": []
+            },
+            "Marcelo": {
+                "INFO I": [], "INFO II": [],
+                "ADM I": ["Contabilidade e Custos"],
+                "ADM II": ["Fundamentos da Logística"]
+            },
+            "Taynara": {
+                "INFO I": [], "INFO II": [],
+                "ADM I": [],
+                "ADM II": ["Projeto TCC II"]
+            },
+            "Stephanie": {
+                "INFO I": [], "INFO II": [],
+                "ADM I": [],
+                "ADM II": ["Psicologia Organizacional e do Trabalho"]
+            }
+        };
+
+        // Estado da aplicação
+        let currentScreen = 'register';
+        let attendance = new Map();
+        let currentFilter = '';
+
+        // Utilitários
+        function formatCPF(cpf) {
+            cpf = cpf.replace(/\D/g, '');
+            cpf = cpf.replace(/(\d{3})(\d)/, '$1.$2');
+            cpf = cpf.replace(/(\d{3})(\d)/, '$1.$2');
+            cpf = cpf.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+            return cpf;
+        }
+
+        function formatPhone(phone) {
+            phone = phone.replace(/\D/g, '');
+            if (phone.length <= 2) {
+                return phone;
+            } else if (phone.length <= 6) {
+                return phone.replace(/(\d{2})(\d)/, '($1) $2');
+            } else if (phone.length <= 10) {
+                return phone.replace(/(\d{2})(\d{4})(\d)/, '($1) $2-$3');
+            } else {
+                return phone.replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
+            }
+        }
+
+        function showMessage(elementId, message, type = 'error') {
+            const element = document.getElementById(elementId);
+            element.innerHTML = message;
+            element.className = type === 'error' ? 'text-error' : 'text-success';
+            setTimeout(() => {
+                element.innerHTML = '';
+                element.className = '';
+            }, type === 'success' ? 4000 : 3000);
+        }
+
+        function showStatusMessage(message) {
+            const element = document.getElementById('statusMessage');
+            element.textContent = message;
+            setTimeout(() => {
+                element.textContent = '';
+            }, 2500);
+        }
+
+        // Navegação entre telas
+        function showScreen(screenName) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenName + 'Screen').classList.add('active');
+            currentScreen = screenName;
+        }
+
+        function showRegister() {
+            showScreen('register');
+        }
+
+        function showLogin() {
+            showScreen('login');
+        }
+
+        function showAttendance() {
+            showScreen('attendance');
+            initializeAttendance();
+        }
+
+        // Sistema de Cadastro
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData.entries());
+            
+            // Validações
+            if (data.senha.length < 6) {
+                showMessage('registerMessage', 'Senha deve ter pelo menos 6 caracteres!');
+                return;
+            }
+            
+            if (data.senha !== data.confirmarSenha) {
+                showMessage('registerMessage', 'As senhas não coincidem!');
+                return;
+            }
+            
+            if (!/^\d{3}\.\d{3}\.\d{3}-\d{2}$/.test(data.cpf)) {
+                showMessage('registerMessage', 'CPF deve estar no formato: 000.000.000-00');
+                return;
+            }
+            
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
+                showMessage('registerMessage', 'Email deve ter um formato válido!');
+                return;
+            }
+            
+            if (!/^\(\d{2}\)\s\d{4,5}-\d{4}$/.test(data.telefone)) {
+                showMessage('registerMessage', 'Telefone deve estar no formato: (11) 99999-9999');
+                return;
+            }
+            
+            // Verificar se usuário já existe
+            const users = JSON.parse(localStorage.getItem('registeredUsers') || '{}');
+            if (users[data.usuario]) {
+                showMessage('registerMessage', 'Nome de usuário já existe!');
+                return;
+            }
+            
+            // Salvar usuário
+            users[data.usuario] = {
+                nome: data.nome,
+                cpf: data.cpf,
+                email: data.email,
+                telefone: data.telefone,
+                dataNasc: data.dataNasc,
+                genero: data.genero,
+                endereco: data.endereco,
+                cidade: data.cidade,
+                estado: data.estado,
+                tipoUsuario: data.tipoUsuario,
+                registradoEm: new Date().toISOString()
+            };
+            localStorage.setItem('registeredUsers', JSON.stringify(users));
+            
+            const passwords = JSON.parse(localStorage.getItem('userPasswords') || '{}');
+            passwords[data.usuario] = data.senha;
+            localStorage.setItem('userPasswords', JSON.stringify(passwords));
+            
+            showMessage('registerMessage', 'Cadastro realizado com sucesso!', 'success');
+            setTimeout(() => showLogin(), 2000);
+        });
+
+        // Sistema de Login
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData.entries());
+            
+            const passwords = JSON.parse(localStorage.getItem('userPasswords') || '{}');
+            
+            if (!passwords[data.username] || passwords[data.username] !== data.password) {
+                showMessage('loginMessage', 'Usuário ou senha incorretos!');
+                return;
+            }
+            
+            localStorage.setItem('isLoggedIn', 'true');
+            localStorage.setItem('currentUser', data.username);
+            localStorage.setItem('loginTime', new Date().getTime().toString());
+            
+            showAttendance();
+        });
+
+        // Sistema de Chamada
+        function initializeAttendance() {
+            // Verificar se está logado
+            if (localStorage.getItem('isLoggedIn') !== 'true') {
+                showLogin();
+                return;
+            }
+            
+            // Definir data atual
+            document.getElementById('selectData').value = new Date().toISOString().slice(0, 10);
+            
+            // Inicializar matérias
+            updateMaterias();
+            
+            // Renderizar lista de alunos
+            renderStudentList();
+        }
+
+        function getMateriasDoProfessor(professor, turma) {
+            return PROFESSOR_MAP[professor]?.[turma] || [];
+        }
+
+        function updateMaterias() {
+            const professor = document.getElementById('selectProfessor').value;
+            const turma = document.getElementById('selectTurma').value;
+            const selectMateria = document.getElementById('selectMateria');
+            
+            const materias = getMateriasDoProfessor(professor, turma);
+            
+            selectMateria.innerHTML = '';
+            if (materias.length > 0) {
+                materias.forEach(materia => {
+                    const option = document.createElement('option');
+                    option.value = materia;
+                    option.textContent = materia;
+                    selectMateria.appendChild(option);
+                });
+            } else {
+                const option = document.createElement('option');
+                option.value = '';
+                option.textContent = 'Nenhuma matéria disponível';
+                selectMateria.appendChild(option);
+            }
+            
+            // Limpar presenças ao mudar turma/professor
+            attendance.clear();
+            renderStudentList();
+        }
+
+        function getFilteredStudents() {
+            const turma = document.getElementById('selectTurma').value;
+            const alunos = DATA.turmas[turma]?.alunos || [];
+            
+            if (!currentFilter) return alunos;
+            
+            return alunos.filter(nome => 
+                nome.toLowerCase().includes(currentFilter.toLowerCase())
+            );
+        }
+
+        function filterStudents() {
+            currentFilter = document.getElementById('filterAluno').value;
+            renderStudentList();
+        }
+
+        function renderStudentList() {
+            const studentsList = document.getElementById('studentsList');
+            const noStudents = document.getElementById('noStudents');
+            const students = getFilteredStudents();
+            
+            if (students.length === 0) {
+                studentsList.style.display = 'none';
+                noStudents.style.display = 'block';
+            } else {
+                studentsList.style.display = 'block';
+                noStudents.style.display = 'none';
+                
+                const professor = document.getElementById('selectProfessor').value;
+                const materia = document.getElementById('selectMateria').value;
+                
+                studentsList.innerHTML = students.map((nome, index) => {
+                    const status = attendance.get(nome);
+                    
+                    return `
+                        <div class="student-card">
+                            <div class="student-info">
+                                <span class="student-number">${index + 1}</span>
+                                <div class="status-dot ${status === true ? 'present' : status === false ? 'absent' : ''}"></div>
+                                <div>
+                                    <div class="student-name">${nome}</div>
+                                    <div class="student-subject">${materia || '(sem matéria)'} · Prof. ${professor}</div>
+                                </div>
+                            </div>
+                            <div class="attendance-buttons">
+                                <button class="attendance-btn ${status === true ? 'active present' : ''}" 
+                                        onclick="markPresent('${nome}')">
+                                    Presente
+                                </button>
+                                <button class="attendance-btn ${status === false ? 'active absent' : ''}" 
+                                        onclick="markAbsent('${nome}')">
+                                    Ausente
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            
+            updateSummary();
+        }
+
+        function markPresent(nome) {
+            attendance.set(nome, true);
+            renderStudentList();
+        }
+
+        function markAbsent(nome) {
+            attendance.set(nome, false);
+            renderStudentList();
+        }
+
+        function markAllPresent() {
+            const students = getFilteredStudents();
+            students.forEach(nome => attendance.set(nome, true));
+            renderStudentList();
+            showStatusMessage('Todos marcados como presentes.');
+        }
+
+        function markAllAbsent() {
+            const students = getFilteredStudents();
+            students.forEach(nome => attendance.set(nome, false));
+            renderStudentList();
+            showStatusMessage('Todos marcados como ausentes.');
+        }
+
+        function invertSelection() {
+            const students = getFilteredStudents();
+            students.forEach(nome => {
+                const current = attendance.get(nome);
+                if (current === true) {
+                    attendance.set(nome, false);
+                } else if (current === false) {
+                    attendance.set(nome, true);
+                } else {
+                    attendance.set(nome, true);
+                }
+            });
+            renderStudentList();
+            showStatusMessage('Seleção invertida.');
+        }
+
+        function updateSummary() {
+            const students = getFilteredStudents();
+            const total = students.length;
+            let presentCount = 0;
+            let absentCount = 0;
+            
+            students.forEach(nome => {
+                const status = attendance.get(nome);
+                if (status === true) presentCount++;
+                else if (status === false) absentCount++;
+            });
+            
+            const percentage = total > 0 ? (presentCount / total) * 100 : 0;
+            
+            document.getElementById('totalStudents').textContent = total;
+            document.getElementById('presentCount').textContent = presentCount;
+            document.getElementById('absentCount').textContent = absentCount;
+            document.getElementById('progressFill').style.width = percentage + '%';
+        }
+
+        function saveAttendance() {
+            const materia = document.getElementById('selectMateria').value;
+            
+            if (!materia) {
+                showStatusMessage('Selecione uma matéria primeiro.');
+                return;
+            }
+            
+            const turma = document.getElementById('selectTurma').value;
+            const professor = document.getElementById('selectProfessor').value;
+            const data = document.getElementById('selectData').value;
+            
+            const alunos = DATA.turmas[turma].alunos;
+            const registros = alunos.map(nome => ({
+                nome,
+                presente: attendance.get(nome) === true
+            }));
+            
+            const record = {
+                turma,
+                materia,
+                professor,
+                data,
+                registros,
+                timestamp: new Date().toISOString()
+            };
+            
+            const allRecords = JSON.parse(localStorage.getItem('attendanceRecords.v4') || '[]');
+            allRecords.push(record);
+            localStorage.setItem('attendanceRecords.v4', JSON.stringify(allRecords));
+            
+            showStatusMessage('Chamada salva com sucesso!');
+        }
+
+        function logout() {
+            if (confirm('Deseja realmente sair do sistema?')) {
+                localStorage.removeItem('isLoggedIn');
+                localStorage.removeItem('currentUser');
+                localStorage.removeItem('loginTime');
+                showLogin();
+            }
+        }
+
+        // Event listeners para formatação
+        document.getElementById('cpf').addEventListener('input', function(e) {
+            e.target.value = formatCPF(e.target.value);
+        });
+
+        document.getElementById('telefone').addEventListener('input', function(e) {
+            e.target.value = formatPhone(e.target.value);
+        });
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            // Verificar se já está logado
+            if (localStorage.getItem('isLoggedIn') === 'true') {
+                showAttendance();
+            } else {
+                showRegister();
+            }
+        });
+    </script>
+</body>
+</html>
